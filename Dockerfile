@@ -37,6 +37,11 @@ RUN curl -fsSLo /tmp/sccache.tar.gz https://github.com/mozilla/sccache/releases/
     && tar -xzf /tmp/sccache.tar.gz -C /usr/local/bin --strip-components 1 sccache-v0.18.0-aarch64-unknown-linux-musl/sccache \
     && rm /tmp/sccache.tar.gz
 
+RUN curl -fsSLo /tmp/typst.tar.xz https://github.com/typst/typst/releases/download/v0.15.1/typst-aarch64-unknown-linux-musl.tar.xz \
+    && echo "5aa8d74a3d906e60ea12a66ac2f37f8eef1b14cbad7182a745e393a10c23dcee  /tmp/typst.tar.xz" | sha256sum -c - \
+    && tar -xJf /tmp/typst.tar.xz -C /usr/local/bin --strip-components 1 typst-aarch64-unknown-linux-musl/typst \
+    && rm /tmp/typst.tar.xz
+
 ENV RUSTUP_HOME=/usr/local/rustup \
     CARGO_HOME=/usr/local/cargo \
     PATH=/usr/local/go/bin:/usr/local/zig:/usr/local/cargo/bin:$PATH

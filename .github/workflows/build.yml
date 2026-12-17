@@ -60,6 +60,7 @@ jobs:
             zig version
             helm version
             sccache --version
+            typst --version
           '
 
       - name: Push
