@@ -31,6 +31,6 @@ To add an Ubuntu package, add it to the sorted list in the [`Dockerfile`](Docker
 The [workflow](.github/workflows/build.yml) builds the image on every push and pull request,
 and pushes `latest` from `main` and once a day. The daily build picks up new Ubuntu packages
 and Rust stable. The runner, `uv`, `bun` and `go` images are pinned in the `Dockerfile`, and
-[Dependabot](.github/dependabot.yml) opens a weekly pull request when one has a new release.
+[Dependabot](.github/dependabot.yml) opens a monthly pull request when one has a new release.
 The `zig`, `helm`, `sccache` and `typst` downloads are pinned by version and checksum in the
 `Dockerfile`; Dependabot does not track them, so update them by hand.
