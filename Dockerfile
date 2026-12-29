@@ -1,19 +1,52 @@
-FROM ghcr.io/actions/actions-runner:2.339.1
+FROM ghcr.io/actions/actions-runner:2.339.1 AS upstream
 
-USER root
+FROM debian:trixie-slim
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    RUNNER_MANUALLY_TRAP_SIG=1 \
+    ACTIONS_RUNNER_PRINT_LOG_TO_STDOUT=1 \
+    ImageOS=debian13
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         build-essential \
+        ca-certificates \
+        curl \
         gh \
+        git \
+        gpg \
+        gpg-agent \
+        jq \
         libarchive-tools \
+        libatomic1 \
         libgl1 \
         libglib2.0-0t64 \
+        libicu76 \
+        lsb-release \
         nodejs \
+        openssl \
         perl \
+        procps \
+        python3 \
         sqlite3 \
+        sudo \
+        tzdata \
+        unzip \
         xz-utils \
     && rm -rf /var/lib/apt/lists/*
+
+RUN groupadd --gid 123 docker \
+    && useradd --create-home --shell /bin/bash --uid 1001 --groups docker,sudo runner \
+    && chmod 777 /home/runner \
+    && echo "%sudo ALL=(ALL:ALL) NOPASSWD:ALL" > /etc/sudoers.d/runner \
+    && echo 'Defaults env_keep += "DEBIAN_FRONTEND"' >> /etc/sudoers.d/runner \
+    && chmod 0440 /etc/sudoers.d/runner
+
+COPY --from=upstream --chown=runner:docker /home/runner /home/runner
+COPY --from=upstream /usr/bin/docker /usr/bin/docker
+COPY --from=upstream /usr/local/lib/docker/cli-plugins /usr/local/lib/docker/cli-plugins
+
+WORKDIR /home/runner
 
 COPY --from=ghcr.io/astral-sh/uv:0.13.1 /uv /uvx /usr/local/bin/
 COPY --from=oven/bun:1.4.3-debian /usr/local/bin/bun /usr/local/bin/bun
